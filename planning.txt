@@ -1,0 +1,417 @@
+                          ___________________
+
+                              FROM SCRATCH
+                          Full-Stack Todo App
+                          ___________________
+
+
+Table of Contents
+_________________
+
+1. 0. Hello World! (React + Tailwind)
+2. 1. Add & Render Tasks (Local State)
+3. 2. Toggle, Delete & Filter Tasks
+4. 3. Hello Backend! (Express + MongoDB)
+5. 4. Todo CRUD Routes & API Check
+6. 5. Connect React to Express
+7. 6. Backend Auth & Ownership (Circle 3A)
+8. 7. Frontend Router & AuthContext (Circle 3B)
+9. 8. Backend Assignment Slice (Circle 4 - Optional)
+
+  Rules:
+  - 60-90 mins/day max. Start Stage 0 now (don't wait on megaBlog).
+  - Write every line of code yourself using official docs + these steps.
+  - Finish and test each stage before touching the next.
+
+
+1 0. Hello World! (React + Tailwind)
+====================================
+
+  Start with a minimal React + Tailwind app in a fresh folder.
+  ,----
+  | Folder: fullstack-todo/frontend
+  | - Scaffold a new Vite React (JavaScript) app
+  | - Install Tailwind CSS and the Tailwind Vite plugin
+  | - Enable the Tailwind plugin in Vite config
+  | - Import Tailwind in your main CSS file
+  `----
+
+  Render one styled heading to confirm Tailwind works.
+  ,----
+  | File: src/App.jsx
+  | - Return a centered page wrapper with a bold styled heading ("My Tasks")
+  | - Run the dev server and check the heading style in your browser
+  `----
+
+  Skip for now: backend, React Router, Context, Redux, UI component kits.
+
+
+2 1. Add & Render Tasks (Local State)
+=====================================
+
+  Add two pieces of state inside App to track tasks and the input box.
+  ,----
+  | State inside App:
+  | - todos: starts as empty list []
+  |   (each item holds: unique id, title string, completed boolean)
+  | - inputText: starts as empty string ""
+  `----
+
+  Create the add-task handler before building the form.
+  ,----
+  | Handler: handleAddTodo (takes form submit event)
+  | - Stop default browser page reload on form submit
+  | - Trim spaces from inputText
+  | - If trimmed text is empty, stop and return early
+  | - Build new task object: unique id, trimmed title, completed = false
+  | - Prepend new task to todos list (do not mutate existing array)
+  | - Clear inputText back to ""
+  `----
+
+  Render the form and task list inside App.
+  ,----
+  | UI inside src/App.jsx:
+  | - Form wrapping the input + Add button (attaching submit handler here
+  |   automatically makes BOTH button click and Enter key work)
+  | - Controlled text input bound to inputText (onChange updates inputText)
+  | - Submit button labeled "Add"
+  | - If todos is empty -> show "No tasks yet. Add one above."
+  | - Else -> render list items showing each task title (key = item id)
+  `----
+
+  Check: typing a task and pressing Enter adds it and clears the input;
+  submitting blank spaces does nothing.
+
+
+3 2. Toggle, Delete & Filter Tasks
+==================================
+
+  Add one filter state and compute derived values directly during render.
+  ,----
+  | State & derived values in App:
+  | - Add state filter: starts as "all" (allowed: "all", "active", "completed")
+  | - Derive visibleTodos during render (do NOT create extra useState):
+  |     if filter is "active" -> keep items where completed is false
+  |     if filter is "completed" -> keep items where completed is true
+  |     otherwise -> keep all items
+  | - Derive activeCount during render: count items where completed is false
+  `----
+
+  Add toggle and delete handlers.
+  ,----
+  | Handlers:
+  | - handleToggleTodo(targetId):
+  |     map over todos; for matching id flip completed boolean,
+  |     keep all other items unchanged
+  | - handleDeleteTodo(targetId):
+  |     filter todos to keep only items whose id does not match targetId
+  `----
+
+  Modify App UI with filters, task controls, and responsive Tailwind styling.
+  ,----
+  | Tailwind + UI updates in src/App.jsx:
+  | - Page wrapper: full screen height, neutral background, side padding
+  | - Card container: medium max-width, centered, rounded, border, shadow, padding
+  | - Header: title + subtitle showing "<activeCount> tasks remaining"
+  | - Filter bar: 3 buttons ("All", "Active", "Completed"); highlight active one
+  | - Each task row (flex row, spaced between):
+  |     left: checkbox bound to completed + title (line-through & muted if done)
+  |     right: Delete button calling handleDeleteTodo(item.id)
+  | - Split into TodoForm.jsx and TodoItem.jsx ONLY after all features work
+  `----
+
+  Skip for now: localStorage, react-hook-form, dark mode, animations, due dates.
+  Check: test All/Active/Completed, test at 375px mobile width, zero console errors.
+
+
+4 3. Hello Backend! (Express + MongoDB)
+=======================================
+
+  Create a separate backend folder with minimal dependencies and folder layout.
+  ,----
+  | Folder: fullstack-todo/backend
+  | - Initialize Node project with ES modules
+  | - Install: express, mongoose, dotenv, cors (and nodemon for dev)
+  | - Create .env with: PORT, MONGODB_URI, CORS_ORIGIN
+  | - Layout inside src/:
+  |     db/connectDB.js
+  |     models/todo.model.js
+  |     controllers/todo.controller.js
+  |     routes/todo.routes.js
+  |     app.js
+  |     index.js
+  `----
+
+  Connect to MongoDB before starting the server.
+  ,----
+  | File: src/db/connectDB.js
+  | - Async function connectDB:
+  |     try connecting mongoose using MONGODB_URI -> log connected host
+  |     on catch -> log error and exit process with code 1
+  `----
+
+  Define the single Todo database model.
+  ,----
+  | File: src/models/todo.model.js
+  | - Schema fields:
+  |     title: string, required, trimmed
+  |     completed: boolean, default false
+  | - Enable timestamps (automatically tracks createdAt and updatedAt)
+  | - Export Todo model
+  `----
+
+  Wire Express middleware and startup entry point.
+  ,----
+  | File: src/app.js
+  | - Create Express app
+  | - Enable cors allowing CORS_ORIGIN
+  | - Enable JSON body parsing
+  | - Mount todoRouter at /api/v1/todos
+  |
+  | File: src/index.js
+  | - Load dotenv config
+  | - Call connectDB(); once resolved, start listening on PORT
+  | - Log error if DB startup fails
+  `----
+
+  Skip for now: User model, JWT, bcrypt, cookies, Multer/Cloudinary, custom
+  ApiError/ApiResponse classes.
+  Check: run dev script and confirm terminal prints MongoDB connected + port.
+
+
+5 4. Todo CRUD Routes & API Check
+=================================
+
+  Build the 4 non-auth CRUD controllers with plain try/catch and HTTP codes.
+  ,----
+  | File: src/controllers/todo.controller.js
+  |
+  | 1. getAllTodos:
+  |    - Fetch all Todo docs sorted newest first
+  |    - Return status 200 with todos list (catch -> 500 error json)
+  |
+  | 2. createTodo:
+  |    - Read title from request body
+  |    - If missing or empty after trim -> return status 400 error json
+  |    - Save new Todo in DB -> return status 201 with created todo
+  |
+  | 3. updateTodo:
+  |    - Read id from route params
+  |    - If id is not a valid Mongo ObjectId -> return status 400 error json
+  |    - Read title and completed from request body; build updates object:
+  |        if title given -> must be non-empty trimmed string (else 400)
+  |        if completed given -> must be boolean (else 400)
+  |        if updates object is empty -> return status 400
+  |    - Find by id and update returning updated doc
+  |    - If not found -> return status 404; else return status 200 with todo
+  |
+  | 4. deleteTodo:
+  |    - Validate ObjectId (400 if invalid)
+  |    - Find by id and delete; if missing -> 404; else return 200 with id
+  `----
+
+  Connect the 4 controller functions in the router.
+  ,----
+  | File: src/routes/todo.routes.js
+  | - GET    /     -> getAllTodos
+  | - POST   /     -> createTodo
+  | - PATCH  /:id  -> updateTodo
+  | - DELETE /:id  -> deleteTodo
+  `----
+
+  Test all 4 routes in Thunder Client / Postman / curl BEFORE touching React.
+  ,----
+  | API Verification Checklist:
+  | - POST valid title -> returns 201 + saved MongoDB doc
+  | - POST empty title -> returns 400
+  | - GET /            -> returns 200 + array
+  | - PATCH /:id       -> toggles completed and returns 200
+  | - PATCH/DELETE fake id -> returns 400 or 404 (server must NOT crash)
+  `----
+
+
+6 5. Connect React to Express
+=============================
+
+  Forward frontend /api requests to your backend server.
+  ,----
+  | File: frontend/vite.config.js
+  | - Configure server.proxy so "/api" forwards to your Express localhost port
+  `----
+
+  Add loading/error state and replace local memory IDs with MongoDB _id.
+  ,----
+  | Modify src/App.jsx:
+  | - Add state isLoading (starts true) and error (starts null)
+  | - Switch React keys and handler calls from item.id to item._id
+  | - On initial mount (useEffect with empty dependency array):
+  |     set error null, isLoading true
+  |     fetch GET /api/v1/todos, parse JSON, throw if !response.ok
+  |     save returned todos into state (on catch set error message)
+  |     in finally set isLoading false
+  `----
+
+  Convert Add, Toggle, and Delete handlers to call your API.
+  ,----
+  | Modify handlers in src/App.jsx:
+  | - handleAddTodo:
+  |     clear error -> POST /api/v1/todos with trimmed title ->
+  |     if !ok throw message -> prepend returned todo to state -> clear input
+  | - handleToggleTodo(todo):
+  |     clear error -> PATCH /api/v1/todos/<_id> with !todo.completed ->
+  |     if !ok throw message -> replace matching item in state with returned todo
+  | - handleDeleteTodo(todoId):
+  |     clear error -> DELETE /api/v1/todos/<todoId> ->
+  |     if !ok throw message -> remove matching _id from state
+  | - Render visible error alert when error is non-null
+  | - Render "Loading tasks..." while isLoading is true
+  `----
+
+  Check: inspect every request in Browser DevTools Network tab; refresh page to
+  verify MongoDB persistence; stop backend briefly to verify error alert shows.
+
+
+7 6. Backend Auth & Ownership (Circle 3A)
+=========================================
+
+  Install auth packages and enable cookies + credentialed CORS.
+  ,----
+  | Backend updates:
+  | - Install: bcrypt, jsonwebtoken, cookie-parser
+  | - Add JWT_SECRET to .env
+  | - In app.js: add cookieParser middleware; configure cors with
+  |   origin = CORS_ORIGIN and credentials = true; mount /api/v1/users
+  `----
+
+  Add the User model and link every Todo to its owner.
+  ,----
+  | File: src/models/user.model.js
+  | - Fields: name (required, trimmed), email (required, unique, lowercase),
+  |   password (required string)
+  | - Pre-save hook: hash password with bcrypt ONLY if password was modified
+  | - Instance method comparePassword(plain): checks plain against hashed
+  | - Instance method generateAccessToken(): signs 7d JWT with { _id, email }
+  |
+  | Modify: src/models/todo.model.js
+  | - Add notes: string, default ""
+  | - Add owner: ObjectId referencing "User", required true
+  `----
+
+  Protect routes with verifyJWT middleware.
+  ,----
+  | File: src/middlewares/auth.middleware.js (verifyJWT)
+  | - Read accessToken from request cookies; if missing -> return 401
+  | - Verify token using JWT_SECRET
+  | - Find User by decoded _id excluding password field; if missing -> return 401
+  | - Attach user onto request object and call next()
+  | - On any token error -> return 401
+  `----
+
+  Build auth endpoints (using one HTTP-only cookie).
+  ,----
+  | File: src/controllers/user.controller.js + src/routes/user.routes.js
+  | (Cookie options: httpOnly true, sameSite "lax", secure false in local dev)
+  |
+  | - POST /register: validate non-empty -> lowercase email -> 409 if exists ->
+  |   create user -> generate token -> set cookie -> return 201 safe user
+  | - POST /login: validate non-empty -> find by email -> check password ->
+  |   401 if invalid -> generate token -> set cookie -> return 200 safe user
+  | - POST /logout: clear accessToken cookie -> return 200
+  | - GET  /me (protected by verifyJWT): return 200 with current req.user
+  `----
+
+  Lock down all Todo routes to the logged-in owner.
+  ,----
+  | Modify: src/routes/todo.routes.js + src/controllers/todo.controller.js
+  | - Apply verifyJWT to all /api/v1/todos routes
+  | - getAllTodos: query ONLY { owner: req.user._id }
+  | - createTodo: save owner = req.user._id (plus optional notes)
+  | - Add getTodoById (GET /:id): validate id (400) -> find doc (404) ->
+  |   verify todo.owner matches req.user._id (else 403) -> return 200
+  | - Update updateTodo (allow title, completed, notes) and deleteTodo:
+  |   both MUST verify todo.owner matches req.user._id (else return 403)
+  `----
+
+  Skip for now: refresh token rotation, OAuth, Cloudinary/Multer, search filters.
+  Check in API client FIRST: unauthenticated /todos -> 401; User B gets [] on
+  GET /todos and 403 on User A's todo id.
+
+
+8 7. Frontend Router & AuthContext (Circle 3B)
+==============================================
+
+  Install React Router and lock in AuthContext (NO Redux, NO AbortController).
+  ,----
+  | Setup:
+  | - Install react-router-dom
+  | - Remember: send credentials: "include" on EVERY fetch request
+  `----
+
+  Create AuthContext to hold session state across the app.
+  ,----
+  | File: src/context/AuthContext.jsx
+  | - States: user (starts null), authLoading (starts true)
+  | - Effect on mount: call GET /api/v1/users/me with credentials included ->
+  |   if ok set user, else set null -> finally set authLoading false
+  | - Helpers: login(email, password), register(name, email, password), logout()
+  |   (each calls API, throws backend error message if !ok, updates user state)
+  | - Provide { user, authLoading, login, register, logout }
+  `----
+
+  Build route guards, layout, and route map.
+  ,----
+  | Routing structure:
+  | - ProtectedRoute:
+  |     if authLoading -> render "Checking session..."
+  |     if !user -> redirect to /login (replace)
+  |     else -> render Outlet
+  | - AppLayout:
+  |     render Navbar (app title, user name, Logout button) + Outlet below
+  | - Routes inside AuthProvider + BrowserRouter:
+  |     /login     -> LoginPage (redirect to / if already logged in)
+  |     /register  -> RegisterPage (redirect to / if already logged in)
+  |     Protected (<ProtectedRoute />) -> AppLayout ->
+  |       /           -> TodosPage (each task links to /todos/<todo._id>)
+  |       /todos/:id  -> TodoDetailPage
+  `----
+
+  ----------------------------------------------------------------------
+
+  YOUR TURN (Training Wheels Off):
+  Before coding LoginPage, RegisterPage, and TodoDetailPage (/todos/:id),
+  write 5 messy plain-English lines yourself (like to-do list/pseudocode.md):
+  ,----
+  | Answer these 5 lines per page before coding:
+  | 1. What state/URL params does this page read or hold?
+  | 2. What runs on mount (useEffect) or form submit?
+  | 3. What endpoint gets called and what data comes back?
+  | 4. How are 401 / 403 / 404 errors shown to the user?
+  | 5. Where should the page navigate on success?
+  `----
+
+  Skip for now: Redux Toolkit, AbortController, TinyMCE (use plain textarea).
+  Check: refresh keeps login; logged-out / goes to /login; /todos/:id edits notes.
+
+
+9 8. Backend Assignment Slice (Circle 4 - Optional)
+===================================================
+
+  Only after Stages 0-7 work without tutorials, go back to your existing
+  practice/chai-aur-code(code-along) repo and finish ONLY 3 controllers:
+  ,----
+  | Folder: practice/chai-aur-code(code-along)/src/controllers/
+  | 1. healthcheck.controller.js
+  | 2. tweet.controller.js (create, getUserTweets, update, delete)
+  | 3. like.controller.js (toggleTweetLike ONLY)
+  `----
+
+  Write 5 plain-English lines per function yourself BEFORE writing code:
+  ,----
+  | 1. What comes in (params, body, req.user._id)?
+  | 2. What validation or ownership check must pass?
+  | 3. What Mongoose query runs?
+  | 4. What status and ApiResponse / ApiError goes out?
+  `----
+
+  Skip for now: video, comment, playlist, subscription, dashboard controllers,
+  or building a YouTube frontend.
