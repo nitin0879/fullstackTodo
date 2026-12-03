@@ -1,20 +1,49 @@
-function App() {
-  return (
-    // <section className="min-h-screen flex justify-center items-center bg-slate-900">
-    //   <h1 className="text-4xl text-slate-50">Hello, World</h1>
-    // </section>
+import { useState } from "react";
 
-    //below code by ai as above one is mine
-    <div class="min-h-screen bg-slate-900 p-8 text-slate-50">
-      <div class="max-w-md rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-lg">
-        <h1 class="font-mono text-2xl font-bold">
-          <span class="text-sky-400">Hello</span>
-          {", "}
-          <span class="text-green-400">World</span>
-        </h1>
-        <p class="mt-2 text-slate-300">Ready to start building.</p>
-      </div>
-    </div>
+function App() {
+  const [todos, setTodos] = useState([]);
+  const [inputText, setInputText] = useState("");
+
+  const onSubmit = (e) => {
+    e.preventDefault();
+
+    const trimmedText = inputText.trim();
+    if (!trimmedText) return;
+
+    setTodos([
+      { id: crypto.randomUUID(), todo: trimmedText, completed: false },
+      ...todos,
+    ]);
+
+    setInputText("");
+  };
+
+  return (
+    <section className="flex min-h-screen flex-col items-center justify-center">
+      <form onSubmit={onSubmit}>
+        <input
+          type="text"
+          placeholder="Add Task"
+          value={inputText}
+          onChange={(e) => setInputText(e.target.value)}
+          className="border-black border-4"
+        />
+        <button type="submit">Submit</button>
+      </form>
+      <ul>
+        {/* {if (todos.length === 0) {
+          "No tasks yet. Add one above."
+        } else{
+          todos.map((todo) => <li>{todo.todo}</li>)
+        }} */}
+
+        {/* copy-paste from ai */}
+
+        {todos.length === 0
+          ? "No tasks yet. Add one above."
+          : todos.map((todo) => <li key={todo.id}>{todo.todo}</li>)}
+      </ul>
+    </section>
   );
 }
 
