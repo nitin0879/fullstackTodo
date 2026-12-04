@@ -1,35 +1,87 @@
 import { useState } from "react";
+import TodoForm from "./components/TodoForm";
+import TodoItems from "./components/TodoItems";
 
 function App() {
   const [todos, setTodos] = useState([]);
   const [inputText, setInputText] = useState("");
+  const [filter, setFilter] = useState("all");
 
-  const onSubmit = (e) => {
+  const onSubmitclick = (e) => {
     e.preventDefault();
 
     const trimmedText = inputText.trim();
     if (!trimmedText) return;
 
     setTodos([
-      { id: crypto.randomUUID(), todo: trimmedText, completed: false },
+      { id: crypto.randomUUID(), title: trimmedText, done: false },
       ...todos,
     ]);
 
     setInputText("");
   };
 
+  const onToggle = (todoId) => {
+    setTodos((prevTodos) => {
+      return prevTodos.map((todo) =>
+        todo.id === todoId ? { ...todo, done: !todo.done } : { ...todo },
+      );
+    });
+  };
+
+  const onDelete = (todoId) => {
+    setTodos((prevTodos) => {
+      return prevTodos.filter((todo) => todo.id !== todoId);
+      //"!==" keep every task execpt click task "===" keeps only the clicked task and erases the rest
+    });
+  };
+
+  /*
+  let lenActive = 0;
+  let lenCompleted = 0;
+
+  const visibleTodos = todos.filter((todo) => {});
+
+  const activeCount = todos.filter((todo) => todo.done === false);
+  todos.filter((todo) => {
+    todo.done === false ? lenActive++ : lenActive + 0;
+  });
+
+  const completeCount = todos.filter((todo) => todo.done === true);
+  todos.filter((todo) => {
+    todo.done === true ? lenCompleted++ : lenCompleted + 0;
+  });
+  
+  These things are not need i am such a dumb guy lol i saw code of ai but trying to do from memory
+  i guess i couldn't think like this right now damn
+  */
+
+  const lenActive = todos.filter((todo) => !todo.done).length;
+  const lenCompleted = todos.filter((todo) => todo.done).length;
+
+  const visibleTodos = todos.filter((todo) => {
+    if (filter === "active") return !todo.done;
+    if (filter === "completed") return todo.done;
+    return true; //for all cause cause filter's callback answers yes/no and true means yes
+  });
+
   return (
     <section className="flex min-h-screen flex-col items-center justify-center">
-      <form onSubmit={onSubmit}>
-        <input
-          type="text"
-          placeholder="Add Task"
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          className="border-black border-4"
-        />
-        <button type="submit">Submit</button>
-      </form>
+      <h1>Art Todo List</h1>
+      <div className="flex gap-4">
+        <button onClick={(e) => setFilter("all")}>All: {todos.length}</button>
+        <button onClick={(e) => setFilter("active")}>
+          active: {lenActive}
+        </button>
+        <button onClick={(e) => setFilter("completed")}>
+          Completed: {lenCompleted}
+        </button>
+      </div>
+      <TodoForm
+        inputText={inputText}
+        setInputText={setInputText}
+        onSubmitclick={onSubmitclick}
+      />
       <ul>
         {/* {if (todos.length === 0) {
           "No tasks yet. Add one above."
@@ -38,10 +90,17 @@ function App() {
         }} */}
 
         {/* copy-paste from ai */}
-
-        {todos.length === 0
+        {/* change here from todos to visibleTodos */}
+        {visibleTodos.length === 0
           ? "No tasks yet. Add one above."
-          : todos.map((todo) => <li key={todo.id}>{todo.todo}</li>)}
+          : visibleTodos.map((todo) => (
+              <TodoItems
+                key={todo.id}
+                todo={todo}
+                onToggle={onToggle}
+                onDelete={onDelete}
+              />
+            ))}
       </ul>
     </section>
   );

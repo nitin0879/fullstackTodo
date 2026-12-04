@@ -3,7 +3,8 @@
 ## Progress Snapshot
 * **Stage 0 (Hello World + Tailwind):** Completed
 * **Stage 1 (Add & Render Tasks):** Completed
-* **Current Stage:** Ready for Stage 2 (Toggle, Delete & Filter Tasks)
+* **Stage 2 (Toggle, Delete, Filter & Split Components):** Completed
+* **Current Stage:** Ready for Stage 3 (Backend Setup, MongoDB & `Todo` Model)
 
 ---
 
@@ -43,8 +44,36 @@
 
 ---
 
+## Stage 2: Mistake-to-Fix Log (`App.jsx`, `TodoForm.jsx`, `TodoItems.jsx`)
+
+1. **Handler Naming, Input Mismatch & Plural vs. Singular (`onToggle`)**
+   * *Mistake:* Mismatched `toggleComplete` vs. `onToggle`, expected an event `e` instead of `todoId`, and read `done`, `id`, and `title` off the plural `todos` array instead of the singular `todo` item.
+   * *How you solved it:* Aligned the handler name to `onToggle`, passed `todo.id` into it, and switched to singular `todo` inside the list map.
+
+2. **Missing `return` in `setTodos` & Immutable Array Updates**
+   * *Mistake:* Left out `return` inside the `setTodos` curly-brace callback (turning `todos` into `undefined` and crashing `.length`), tried using `.find`, and wrapped mapped items in extra array brackets.
+   * *How you solved it:* Named the callback parameter `prevTodos`, returned `prevTodos.map(...)`, spread `{ ...todo, done: !todo.done }` for the matching task, and returned non-matching tasks unchanged.
+
+3. **Infinite Re-Render Loop & Wrong Button Event (`onDelete`)**
+   * *Mistake:* Called `onDelete(todo.id)` directly during render instead of passing a function (triggering `Too many re-renders`), used `onSubmit` on a button instead of `onClick`, and used `===` in `.filter` (keeping only the clicked task).
+   * *How you solved it:* Wrapped `onDelete(todo.id)` inside an arrow function on `onClick`, and flipped the filter condition to `todo.id !== todoId`.
+
+4. **Tailwind `gap` Not Taking Effect**
+   * *Mistake:* Added `gap` classes to the form and list item without making them flex or grid containers.
+   * *How you solved it:* Added `flex` alongside `gap-x-4` and `gap-4` so spacing applied cleanly.
+
+5. **Filter Tabs Mental Model & Derived Values (`visibleTodos`, `activeCount`)**
+   * *Mistake:* Initially built static `<label>` scoreboards using manual `let` counters inside `.filter` (and hit the JS comma-separated `let` initialization quirk) instead of clickable view tabs.
+   * *How you solved it:* Connected it to the Amazon filter mental model—added `filter` state (`"all"`, `"active"`, `"completed"`) controlled by 3 buttons, derived `lenActive`/`lenCompleted` directly with `.filter(...).length`, and derived `visibleTodos` without extra `useState` (using `!todo.done` for active and `return true` for all).
+
+6. **React Props Destructuring & `key` Placement**
+   * *Mistake:* Omitted curly braces around component parameters (causing `setInputText is not a function`), forgot to pass props from `App.jsx`, and placed `key` inside `TodoItems.jsx` instead of in `App.jsx`'s map.
+   * *How you solved it:* Destructured `{ inputText, setInputText, onSubmitclick }` and `{ todo, onToggle, onDelete }`, passed all props down from `App.jsx`, and placed `key={todo.id}` on `<TodoItems />`.
+
+---
+
 ## Mentor Takeaway & Next Steps
-* **What to remember:** You solved 7 out of 8 of these problems completely on your own by debugging, reading the console, and checking docs. The only piece you leaned on AI for was the ternary syntax—and you will get plenty of reps with that in Stage 2.
-* **Before starting Stage 2:**
-  1. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 2**.
-  2. Take a short break or start Stage 2 in your next 60–90 minute session: adding `filter` state (`"all"`, `"active"`, `"completed"`), toggle/delete handlers, and derived `visibleTodos` / `activeCount`.
+* **What to remember:** You pushed through the hardest React fundamentals in Stage 2—immutable state updates, derived values, event callbacks vs. direct calls, and props destructuring. Every bug you hit here is a classic React rite of passage, and you debugged them all cleanly.
+* **Before starting Stage 3:**
+  1. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 3** (and `COMPLETED STAGES` to **Stage 0, Stage 1, Stage 2**).
+  2. *(Optional, per your plan)* Do your quick Tailwind/375px polish pass on the frontend before switching gears, or jump straight into **Stage 3**: setting up `fullstackTodo/backend`, connecting MongoDB, and creating the `Todo` Mongoose model (`title`, `completed`, `timestamps`).
