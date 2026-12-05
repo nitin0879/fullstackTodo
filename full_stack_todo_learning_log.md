@@ -1,9 +1,11 @@
 # Full-Stack Todo — Learning & Mentor Log
 
 ## Progress Snapshot
+
 * **Stage 0 (Hello World + Tailwind):** Completed
 * **Stage 1 (Add & Render Tasks):** Completed
 * **Stage 2 (Toggle, Delete, Filter & Split Components):** Completed
+* **Stage 2.5 (Frontend Tailwind Polish):** Completed (Dec 5, 2026)
 * **Current Stage:** Ready for Stage 3 (Backend Setup, MongoDB & `Todo` Model)
 
 ---
@@ -72,8 +74,25 @@
 
 ---
 
+## Stage 2.5: Frontend Tailwind Polish (Dec 5, 2026)
+
+1. **Dynamic `className` Syntax & State Check (Filter Pills)**
+   * *Mistake:* Used double quotes with `{{ ... }}` inside `className`, called `filter("all")` like a function instead of comparing state, added an extra `active:` label inside the ternary, and put `hover:bg-neutral-300` on the base button (turning the black active tab gray on hover).
+   * *How you solved it:* Switched to JSX curly braces with template literals (`` `${...}` ``), compared `filter === "all"`, kept the ternary to clean quoted strings, and moved `hover:` into the inactive branch.
+
+2. **Card Centering, Input & Submit Styling**
+   * *What you built:* Centered the white card (`w-full max-w-md`) on the warm `#f4f1ea` canvas, styled the pill-shaped filter tabs, and built the `flex` input/submit row (`flex-1` input + `shrink-0` terracotta button).
+
+3. **Copy-Paste Flag (`<ul>` & `TodoItems.jsx` Styling)**
+   * *What happened:* Copy-pasted the Tailwind classes and trash SVG for the `<ul>` (`divide-y`) and `TodoItems` (`justify-between`, `line-through`, `accent-*`) from an outside chat instead of writing them from docs.
+   * *Takeaway:* Keep styling questions inside zero-code mode or docs-only mode so you don't accidentally get handed full files (and ignore out-of-scope suggestions like `localStorage` or extra color-swatch state).
+
+---
+
 ## Mentor Takeaway & Next Steps
-* **What to remember:** You pushed through the hardest React fundamentals in Stage 2—immutable state updates, derived values, event callbacks vs. direct calls, and props destructuring. Every bug you hit here is a classic React rite of passage, and you debugged them all cleanly.
+
+* **What to remember:** Your frontend now looks like a real app and all Stage 2 React logic is yours. Don't add `localStorage` or extra paint-swatch features—MongoDB will handle persistence in Stages 3–5.
 * **Before starting Stage 3:**
-  1. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 3** (and `COMPLETED STAGES` to **Stage 0, Stage 1, Stage 2**).
-  2. *(Optional, per your plan)* Do your quick Tailwind/375px polish pass on the frontend before switching gears, or jump straight into **Stage 3**: setting up `fullstackTodo/backend`, connecting MongoDB, and creating the `Todo` Mongoose model (`title`, `completed`, `timestamps`).
+  1. In one sentence, explain what `divide-y` and `justify-between` are doing in your copied list/item classes.
+  2. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 3** (`COMPLETED STAGES: Stage 0, Stage 1, Stage 2`).
+  3. Start **Stage 3**: set up `fullstackTodo/backend` (Node ESM + Express + `dotenv`), connect MongoDB, and create the `Todo` Mongoose model (`title`, `completed`, `timestamps`).

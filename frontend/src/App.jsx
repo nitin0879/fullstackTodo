@@ -66,42 +66,73 @@ function App() {
   });
 
   return (
-    <section className="flex min-h-screen flex-col items-center justify-center">
-      <h1>Art Todo List</h1>
-      <div className="flex gap-4">
-        <button onClick={(e) => setFilter("all")}>All: {todos.length}</button>
-        <button onClick={(e) => setFilter("active")}>
-          active: {lenActive}
-        </button>
-        <button onClick={(e) => setFilter("completed")}>
-          Completed: {lenCompleted}
-        </button>
-      </div>
-      <TodoForm
-        inputText={inputText}
-        setInputText={setInputText}
-        onSubmitclick={onSubmitclick}
-      />
-      <ul>
-        {/* {if (todos.length === 0) {
+    <section className="min-h-screen flex items-center justify-center bg-[#f4f1ea] p-4">
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-md p-8">
+        <h1 className="text-3xl font-serif font-bold text-center mb-4">
+          Art Todo List
+        </h1>
+        <div className="flex items-center justify-center mb-5 gap-2.5">
+          <button
+            onClick={(e) => setFilter("all")}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              filter === "all"
+                ? "bg-black text-white"
+                : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300"
+            }`}
+          >
+            All: {todos.length}
+          </button>
+          <button
+            onClick={(e) => setFilter("active")}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              filter === "active"
+                ? "bg-black text-white"
+                : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300"
+            }`}
+          >
+            Active: {lenActive}
+          </button>
+          <button
+            onClick={(e) => setFilter("completed")}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+              filter === "completed"
+                ? "bg-black text-white"
+                : "bg-neutral-200 text-neutral-800 hover:bg-neutral-300"
+            }`}
+          >
+            Completed: {lenCompleted}
+          </button>
+        </div>
+        <TodoForm
+          inputText={inputText}
+          setInputText={setInputText}
+          onSubmitclick={onSubmitclick}
+        />
+        <ul className="mt-6 divide-y divide-neutral-200">
+          {/* {if (todos.length === 0) {
           "No tasks yet. Add one above."
         } else{
           todos.map((todo) => <li>{todo.todo}</li>)
         }} */}
 
-        {/* copy-paste from ai */}
-        {/* change here from todos to visibleTodos */}
-        {visibleTodos.length === 0
-          ? "No tasks yet. Add one above."
-          : visibleTodos.map((todo) => (
+          {/* copy-paste from ai */}
+          {/* change here from todos to visibleTodos */}
+          {visibleTodos.length === 0 ? (
+            <p className="py-6 text-center text-sm text-neutral-400">
+              No tasks yet. Add one above.
+            </p>
+          ) : (
+            visibleTodos.map((todo) => (
               <TodoItems
                 key={todo.id}
                 todo={todo}
                 onToggle={onToggle}
                 onDelete={onDelete}
               />
-            ))}
-      </ul>
+            ))
+          )}
+        </ul>
+      </div>
     </section>
   );
 }

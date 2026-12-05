@@ -1,7 +1,7 @@
 # CURRENT PROGRESS STATUS (Update Manually After Each Stage)
 
 - **CURRENT STAGE:** Stage 3
-- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2
+- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2, Stage 2.5
 - **CURRENT FOCUS:** Backend layout, MongoDB connection, `Todo` model (`title`, `completed`, `timestamps`).
 
 ---

@@ -42,6 +42,3 @@ playwright-report/
 Thumbs.db
 *.pem
 *.key
-
-# temp
-*howItLooks*
