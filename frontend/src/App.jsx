@@ -51,7 +51,7 @@ function App() {
   todos.filter((todo) => {
     todo.done === true ? lenCompleted++ : lenCompleted + 0;
   });
-  
+
   These things are not need i am such a dumb guy lol i saw code of ai but trying to do from memory
   i guess i couldn't think like this right now damn
   */

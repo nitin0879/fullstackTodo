@@ -6,7 +6,8 @@
 * **Stage 1 (Add & Render Tasks):** Completed
 * **Stage 2 (Toggle, Delete, Filter & Split Components):** Completed
 * **Stage 2.5 (Frontend Tailwind Polish):** Completed (Dec 5, 2026)
-* **Current Stage:** Ready for Stage 3 (Backend Setup, MongoDB & `Todo` Model)
+* **Stage 3 (Backend Setup, MongoDB & `Todo` Model):** Completed (Dec 6, 2026)
+* **Current Stage:** Ready for Stage 4 (CRUD API Routes & API Client Testing)
 
 ---
 
@@ -89,10 +90,38 @@
 
 ---
 
+## Stage 3: Mistake-to-Fix Log (Backend Setup, MongoDB & `Todo` Model — Dec 6, 2026)
+
+1. **Manual Node/Express Setup vs. Vite Scaffolding**
+   * *Mistake:* Ran `npm install` before initializing `package.json`, expecting a Vite-style CLI generator for Express.
+   * *How you solved it:* Initialized `package.json` manually, enabled ES Modules (`"type": "module"`), installed `express`, `mongoose`, `dotenv`, `cors`, and `nodemon`, and created `src/db/`, `src/models/`, `.env`, and `.gitignore`.
+
+2. **Env Naming, CORS Origin & Atlas Database Creation**
+   * *Mistake:* Mismatched `MONGODB_URI` vs. `MONGO_URI`, entered only the port (`5173`) and later a trailing slash (`http://localhost:5173/`) in `CORS_ORIGIN`, and started creating the database manually in MongoDB Atlas UI.
+   * *How you solved it:* Matched env variable names, set `CORS_ORIGIN` to the exact origin URL without a trailing slash, added `DB_NAME = "Todo"` in `src/constants.js` (appended with `/` in `mongoose.connect`), and learned that MongoDB/Mongoose create the database and `todos` collection automatically on first write.
+
+3. **ESM Default vs. Named Imports**
+   * *Mistake:* Used curly braces (`{ connectDB }`, `{ app }`) in `src/index.js` when both modules used `export default`.
+   * *How you solved it:* Switched to default imports without curly braces.
+
+4. **Express JSON Middleware & `dotenv` ESM Load Order**
+   * *Mistake:* Confused Express's built-in JSON parser with `cookie-parser`, couldn't find it in the Express "Using Middleware" guide (it lives in the 5x API Reference), and initially loaded `dotenv.config()` *after* ES module imports ran (leaving `CORS_ORIGIN` undefined during `app.js` evaluation).
+   * *How you solved it:* Configured the dev script with `nodemon -r dotenv/config src/index.js` so `.env` loads before any module executes, and verified both MongoDB Atlas and Express port `8000` boot cleanly. *(Note: During the solo rewrite of `src/app.js`, `express.json()` was accidentally dropped—add it back before testing Stage 4 routes.)*
+
+5. **Mongoose Schema Types & Model Export**
+   * *Mistake:* Wrote lowercase `string`, used `Boolean` as a property key instead of `{ type: Boolean, default: false }`, and forgot to compile and export the model with `mongoose.model`.
+   * *How you solved it:* Fixed the capitalized `String`/`Boolean` constructors, enabled `{ timestamps: true }`, exported `Todo`, and intentionally named the boolean `done` to match the React frontend (`todo.done`).
+
+6. **From Reference Boilerplate to Solo Rewrite**
+   * *What happened:* Initially referenced `chai-aur-backend` boilerplate for `app.js`, `index.js`, and `db/index.js`, then went back, rewrote all 5 backend files from scratch, and clarified how `dotenv` and `cors({ credentials: true })` work.
+
+---
+
 ## Mentor Takeaway & Next Steps
 
-* **What to remember:** Your frontend now looks like a real app and all Stage 2 React logic is yours. Don't add `localStorage` or extra paint-swatch features—MongoDB will handle persistence in Stages 3–5.
-* **Before starting Stage 3:**
-  1. In one sentence, explain what `divide-y` and `justify-between` are doing in your copied list/item classes.
-  2. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 3** (`COMPLETED STAGES: Stage 0, Stage 1, Stage 2`).
-  3. Start **Stage 3**: set up `fullstackTodo/backend` (Node ESM + Express + `dotenv`), connect MongoDB, and create the `Todo` Mongoose model (`title`, `completed`, `timestamps`).
+* **What to remember:** Rewriting the backend boilerplate yourself turned "magic setup files" into a clear startup chain: `.env` loads → `connectDB()` connects to Atlas → `app.listen()` starts Express.
+* **Before starting Stage 4 (CRUD API):**
+  1. Add `express.json()` middleware back into `src/app.js` right below `cors` (otherwise `req.body` will be `undefined` on `POST`/`PATCH`). Optionally remove the now-redundant `dotenv.config()` lines from `src/index.js`.
+  2. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 4** (`COMPLETED STAGES: Stage 0, Stage 1, Stage 2, Stage 3`).
+  3. Build the 4 CRUD routes under `/api/todos` (`GET /`, `POST /`, `PATCH /:id`, `DELETE /:id`) with `ObjectId` validation (`400` on invalid IDs instead of `500`), starting with **`POST`** and **`GET`**.
+  4. **Stage 4 Gate:** Test all 4 endpoints in an API client (Bruno, Postman, or Thunder Client) and verify documents appear/update/delete in MongoDB before touching React.
