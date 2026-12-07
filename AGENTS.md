@@ -1,8 +1,8 @@
 # CURRENT PROGRESS STATUS (Update Manually After Each Stage)
 
-- **CURRENT STAGE:** Stage 4
-- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2, Stage 2.5, Stage 3
-- **CURRENT FOCUS:** 4 CRUD routes (`GET`, `POST`, `PATCH /:id`, `DELETE /:id`) with `ObjectId` check. **Gate:** Test all routes in API client before touching React.
+- **CURRENT STAGE:** Stage 5
+- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2, Stage 2.5, Stage 3, Stage 4
+- **CURRENT FOCUS:** Vite `/api` proxy, switch `id` -> `_id`, `useEffect` fetch, `isLoading`/`error`, wire CRUD to backend.
 
 ---
 
