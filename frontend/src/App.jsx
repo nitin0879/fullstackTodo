@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TodoForm from "./components/TodoForm";
 import TodoItems from "./components/TodoItems";
 
@@ -6,34 +6,133 @@ function App() {
   const [todos, setTodos] = useState([]);
   const [inputText, setInputText] = useState("");
   const [filter, setFilter] = useState("all");
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const onSubmitclick = (e) => {
+  useEffect(() => {
+    const fetchTodos = async () => {
+      try {
+        const res = await fetch("/api/todos", { credentials: "include" });
+        if (!res.ok) {
+          throw new Error(`Failed to load todos ${res.status}`);
+        }
+        const data = await res.json();
+        setTodos(data);
+        setError(null);
+      } catch (err) {
+        setError(err.message || "Could not load todos");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTodos();
+  }, []);
+
+  // const onSubmitclick = (e) => {
+  //   e.preventDefault();
+
+  //   const trimmedText = inputText.trim();
+  //   if (!trimmedText) return;
+
+  //   setTodos([
+  //     { id: crypto.randomUUID(), title: trimmedText, done: false },
+  //     ...todos,
+  //   ]);
+
+  //   setInputText("");
+  // };
+
+  // copy-paste
+
+  const onSubmitclick = async (e) => {
     e.preventDefault();
 
     const trimmedText = inputText.trim();
     if (!trimmedText) return;
 
-    setTodos([
-      { id: crypto.randomUUID(), title: trimmedText, done: false },
-      ...todos,
-    ]);
+    try {
+      const res = await fetch("/api/todos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ title: trimmedText }),
+      });
 
-    setInputText("");
+      if (!res.ok) {
+        throw new Error(`Failed to add task (${res.status})`);
+      }
+
+      const createdTodo = await res.json();
+      setTodos((prevTodos) => [createdTodo, ...prevTodos]);
+      setInputText("");
+      setError(null);
+    } catch (err) {
+      setError(err.message || "Could not add task");
+    }
   };
 
-  const onToggle = (todoId) => {
-    setTodos((prevTodos) => {
-      return prevTodos.map((todo) =>
-        todo.id === todoId ? { ...todo, done: !todo.done } : { ...todo },
+  // const onToggle = (todoId) => {
+  //   setTodos((prevTodos) => {
+  //     return prevTodos.map((todo) =>
+  //       todo._id === todoId ? { ...todo, done: !todo.done } : { ...todo },
+  //     );
+  //   });
+  // };
+
+  // copy-paste
+
+  const onToggle = async (todoId) => {
+    const targetTodo = todos.find((todo) => todo._id === todoId);
+    if (!targetTodo) return;
+
+    try {
+      const res = await fetch(`/api/todos/${todoId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ done: !targetTodo.done }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Failed to update task (${res.status})`);
+      }
+
+      const updatedTodo = await res.json();
+      setTodos((prevTodos) =>
+        prevTodos.map((todo) => (todo._id === todoId ? updatedTodo : todo)),
       );
-    });
+      setError(null);
+    } catch (err) {
+      setError(err.message || "Could not update task");
+    }
   };
 
-  const onDelete = (todoId) => {
-    setTodos((prevTodos) => {
-      return prevTodos.filter((todo) => todo.id !== todoId);
-      //"!==" keep every task execpt click task "===" keeps only the clicked task and erases the rest
-    });
+  // const onDelete = (todoId) => {
+  //   setTodos((prevTodos) => {
+  //     return prevTodos.filter((todo) => todo._id !== todoId);
+  //     //"!==" keep every task execpt click task "===" keeps only the clicked task and erases the rest
+  //   });
+  // };
+
+  // copy-paste
+
+  const onDelete = async (todoId) => {
+    try {
+      const res = await fetch(`/api/todos/${todoId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error(`Failed to delete task (${res.status})`);
+      }
+
+      setTodos((prevTodos) => prevTodos.filter((todo) => todo._id !== todoId));
+      setError(null);
+    } catch (err) {
+      setError(err.message || "Could not delete task");
+    }
   };
 
   /*
@@ -117,6 +216,8 @@ function App() {
 
           {/* copy-paste from ai */}
           {/* change here from todos to visibleTodos */}
+
+          {/*           
           {visibleTodos.length === 0 ? (
             <p className="py-6 text-center text-sm text-neutral-400">
               No tasks yet. Add one above.
@@ -124,7 +225,31 @@ function App() {
           ) : (
             visibleTodos.map((todo) => (
               <TodoItems
-                key={todo.id}
+                key={todo._id}
+                todo={todo}
+                onToggle={onToggle}
+                onDelete={onDelete}
+              />
+            ))
+          )}
+           */}
+
+          {/* copy-paste from ai */}
+
+          {isLoading ? (
+            <p className="py-6 text-center text-sm text-neutral-400">
+              Loading tasks...
+            </p>
+          ) : error ? (
+            <p className="py-6 text-center text-sm text-red-500">{error}</p>
+          ) : visibleTodos.length === 0 ? (
+            <p className="py-6 text-center text-sm text-neutral-400">
+              No tasks yet. Add one above.
+            </p>
+          ) : (
+            visibleTodos.map((todo) => (
+              <TodoItems
+                key={todo._id}
                 todo={todo}
                 onToggle={onToggle}
                 onDelete={onDelete}

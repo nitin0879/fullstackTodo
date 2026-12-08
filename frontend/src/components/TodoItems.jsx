@@ -5,7 +5,7 @@ function TodoItems({ todo, onToggle, onDelete }) {
         <input
           type="checkbox"
           checked={todo.done}
-          onChange={() => onToggle(todo.id)}
+          onChange={() => onToggle(todo._id)}
           className="h-4 w-4 rounded border-neutral-400 accent-neutral-600 cursor-pointer"
         />
 
@@ -20,7 +20,7 @@ function TodoItems({ todo, onToggle, onDelete }) {
       </label>
 
       <button
-        onClick={() => onDelete(todo.id)}
+        onClick={() => onDelete(todo._id)}
         aria-label="Delete task"
         className={`transition-colors ${
           todo.done
