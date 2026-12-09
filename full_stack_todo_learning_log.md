@@ -9,7 +9,8 @@
 * **Stage 3 (Backend Setup, MongoDB & `Todo` Model):** Completed (Dec 6, 2026)
 * **Stage 4 (CRUD API Controllers & Routes):** Completed (Dec 7, 2026)
 * **Stage 5 (Connect Frontend to Backend):** Completed (Dec 8, 2026)
-* **Current Stage:** Stage 6 (Authentication — User Model, JWT Cookies & Protected Routes)
+* **Stage 6 (Backend Auth — User Model, JWT Cookies & Ownership):** Completed (Dec 9, 2026 — Copy-Paste Pass; Revisit Needed)
+* **Current Stage:** Stage 7 (Frontend Auth UI) — *pending Stage 6 401/403 API client test & `AGENTS.md` rule upgrade*
 
 ---
 
@@ -165,14 +166,43 @@
 
 6. **Workflow & Copy-Paste Flag**
    * *What happened:* The jump from local React state to async full-stack `fetch` felt heavy, so you leaned on external AI for the 4 `fetch` blocks in `App.jsx`. Reviewed the unified 5-step fetch pattern afterward and chose to keep momentum into Stage 6 rather than rewriting from scratch.
-   * *Takeaway:* Stage 6 login/register forms reuse this exact `fetch` + `res.ok` + `try/catch` loop—writing even one auth handler solo from docs will lock the pattern in permanently.
+
+---
+
+## Stage 6: Mistake-to-Fix Log (Backend Auth & Ownership — Dec 9, 2026)
+
+1. **Auth Setup & Middleware (`app.js`, `.env`)**
+   * *What was added:* Installed `bcrypt`, `jsonwebtoken`, and `cookie-parser`, added `ACCESS_TOKEN_SECRET` and `ACCESS_TOKEN_EXPIRY` to `.env`, and registered `cookieParser()` in `src/app.js` below `express.json()`.
+
+2. **User & Todo Models (`user.model.js`, `todo.model.js`)**
+   * *Mistake:* Forgot to import `bcrypt` and `jwt` in `user.model.js`, omitted `_id` from the JWT payload, mismatched `userName` vs. `username`, and had to watch out for `done` vs. `completed` in `todo.model.js`.
+   * *How it was resolved:* Added `pre("save")` password hashing guarded by `isModified("password")`, `isPasswordCorrect`, and `generateAccessToken`, and added `owner` (`Schema.Types.ObjectId` ref `"User"`) and `notes` to `todo.model.js`.
+
+3. **JWT Guard (`auth.middleware.js`)**
+   * *Mistake:* Copied `ApiError` from `chai-aur-backend` (undefined here), threw plain `Error` (producing `500` instead of `401`), used `_` instead of `res`, dropped the `User.findById` lookup, and lost `.js` on the local import.
+   * *How it was resolved:* Fixed the ESM `.js` import, queried `User.findById(decodedToken?._id).select("-password")`, attached `req.user`, and returned `401` JSON directly.
+
+4. **Auth Controller & Routes (`auth.controller.js`, `auth.routes.js`)**
+   * *Mistake:* Carried over unused `refreshToken`/`asyncHandler`/`ApiResponse` boilerplate, had a trailing comma and extra `res.json()` argument in `loginUser`, used `secure: true` (blocks cookies on `http://localhost`), and hit a `middlewares` vs. `middleware` folder typo + undefined `authRouter` export in `auth.routes.js`.
+   * *How it was resolved:* Simplified to `try/catch` with `registerUser`, `loginUser`, `logoutUser`, and `getCurrentUser`, mounted public `/register` & `/login` and protected `/logout` & `/me` under `/api/auth`.
+
+5. **Ownership Lock-Down (`todo.routes.js`, `todo.controller.js`)**
+   * *What was added:* Applied `router.use(verifyJWT)` to all `/api/todos` routes, scoped `getTodos` and `createTodo` to `req.user._id`, and added `403 Forbidden` owner checks in `updateTodo` and `deleteTodo`.
+
+6. **Honest Workflow & Pattern Flag (Whole-Session Copy-Paste)**
+   * *What happened:* From `auth.middleware.js` through the end of Stage 6, the code was blindly copy-pasted from `chai-aur-backend` and a temp AI chat without understanding the implementation line-by-line.
+   * *Root trigger identified:* Dense dev jargon and unfamiliar library syntax in plain English (e.g., *"mount cookie-parser"*, *"pre-save hook"*, *"Schema.Types.ObjectId"*) with no syntax reference triggered the same "run away / copy-paste when it feels hard" reflex from past DSA sessions.
+   * *Watch items before Stage 7:* Confirm `todo.model.js` still uses `done` (not `completed`), keep `loginUser` and `logoutUser` cookie options identical (`httpOnly`, `secure`, `sameSite`), and verify `req.body || {}` + lowercase email normalization in `auth.controller.js`.
 
 ---
 
 ## Mentor Takeaway & Next Steps
 
-* **What to remember:** Your React frontend and Express/MongoDB backend are now talking end-to-end. Every API call follows one repeatable 5-step loop: `fetch` (with `credentials: "include"`) → check `res.ok` → `await res.json()` → update React state → `catch` into `error`.
-* **Starting Stage 6 (Authentication — pace over 2–3 sessions):**
-  1. Update `CURRENT STAGE` in `AGENTS.md` to **Stage 6** (`COMPLETED STAGES: Stage 0–5`).
-  2. **Sub-Step 1 (Backend Auth Foundation):** Install `bcryptjs`, `jsonwebtoken`, and `cookie-parser`; add `JWT_SECRET` to `backend/.env`; mount `cookie-parser` in `src/app.js`; create `src/models/user.model.js` (unique lowercase email, password hash, timestamps).
-  3. **Sub-Step 2 (Auth Endpoints & Middleware):** Build `register`, `login`, `logout`, and `me` routes under `/api/auth`, plus a JWT auth middleware to protect `/api/todos` and scope tasks to each logged-in user.
+* **Core Stage 6 Mental Model (Hotel Flow):**
+  * **Front Desk (`auth.controller.js`):** Checks password and hands out the HTTP-only `accessToken` cookie.
+  * **Hallway Guard (`auth.middleware.js` / `verifyJWT`):** Reads the cookie, blocks missing/bad tokens with **`401`**, and clips `req.user` onto the request.
+  * **Personal Locker (`todo.controller.js`):** Compares `todo.owner` against `req.user._id` and blocks logged-in intruders with **`403`**.
+* **Before starting Stage 7 (Frontend Auth UI):**
+  1. **Upgrade `AGENTS.md`:** Ban unexplained jargon (anchor new terms to existing repo code) and allow 3–5 line generic syntax examples using an unrelated domain (e.g., Books/Authors) so you never need to open a second chat just to see syntax.
+  2. **Run the Stage 6 API Client Gate:** Test logged-out `401`, User A create, User B `403` on User A's task, and logout → `401`.
+  3. **Take a breather if needed:** Don't force Stage 7 tonight if you're drained—protect your energy and come back fresh.

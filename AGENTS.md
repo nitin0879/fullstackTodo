@@ -1,8 +1,8 @@
 # CURRENT PROGRESS STATUS (Update Manually After Each Stage)
 
-- **CURRENT STAGE:** Stage 6 (3A)
-- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2, Stage 2.5, Stage 3, Stage 4, Stage 5
-- **CURRENT FOCUS:** `User` model + `owner`/`notes` on `Todo` + `verifyJWT` cookie middleware + `/register`, `/login`, `/logout`, `/me` + `403` ownership checks. **Gate:** Verify `401` and `403` in API client first.
+- **CURRENT STAGE:** Stage 7 (3B)
+- **COMPLETED STAGES:** Stage 0, Stage 1, Stage 2, Stage 2.5, Stage 3, Stage 4, Stage 5, Stage 6 (3A)
+- **CURRENT FOCUS:** `react-router-dom`, `AuthContext`, `ProtectedRoute`, `AppLayout`, `LoginPage`, `RegisterPage`, `TodosPage`, `TodoDetailPage` (`/todos/:id`).
 
 ---
 

@@ -5,8 +5,11 @@ import {
   updateTodo,
   deleteTodo,
 } from "../controllers/todo.controller.js";
+import { verifyJWT } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
+
+router.use(verifyJWT);
 
 router.get("/", getTodos);
 router.post("/", createTodo);
