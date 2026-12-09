@@ -29,22 +29,6 @@ function App() {
     fetchTodos();
   }, []);
 
-  // const onSubmitclick = (e) => {
-  //   e.preventDefault();
-
-  //   const trimmedText = inputText.trim();
-  //   if (!trimmedText) return;
-
-  //   setTodos([
-  //     { id: crypto.randomUUID(), title: trimmedText, done: false },
-  //     ...todos,
-  //   ]);
-
-  //   setInputText("");
-  // };
-
-  // copy-paste
-
   const onSubmitclick = async (e) => {
     e.preventDefault();
 
@@ -72,16 +56,6 @@ function App() {
     }
   };
 
-  // const onToggle = (todoId) => {
-  //   setTodos((prevTodos) => {
-  //     return prevTodos.map((todo) =>
-  //       todo._id === todoId ? { ...todo, done: !todo.done } : { ...todo },
-  //     );
-  //   });
-  // };
-
-  // copy-paste
-
   const onToggle = async (todoId) => {
     const targetTodo = todos.find((todo) => todo._id === todoId);
     if (!targetTodo) return;
@@ -107,15 +81,6 @@ function App() {
       setError(err.message || "Could not update task");
     }
   };
-
-  // const onDelete = (todoId) => {
-  //   setTodos((prevTodos) => {
-  //     return prevTodos.filter((todo) => todo._id !== todoId);
-  //     //"!==" keep every task execpt click task "===" keeps only the clicked task and erases the rest
-  //   });
-  // };
-
-  // copy-paste
 
   const onDelete = async (todoId) => {
     try {
@@ -213,26 +178,6 @@ function App() {
         } else{
           todos.map((todo) => <li>{todo.todo}</li>)
         }} */}
-
-          {/* copy-paste from ai */}
-          {/* change here from todos to visibleTodos */}
-
-          {/*           
-          {visibleTodos.length === 0 ? (
-            <p className="py-6 text-center text-sm text-neutral-400">
-              No tasks yet. Add one above.
-            </p>
-          ) : (
-            visibleTodos.map((todo) => (
-              <TodoItems
-                key={todo._id}
-                todo={todo}
-                onToggle={onToggle}
-                onDelete={onDelete}
-              />
-            ))
-          )}
-           */}
 
           {/* copy-paste from ai */}
 
