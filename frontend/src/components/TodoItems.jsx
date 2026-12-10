@@ -1,28 +1,37 @@
+import { Link } from "react-router-dom";
+
 function TodoItems({ todo, onToggle, onDelete }) {
   return (
-    <li className="flex items-center justify-between py-3.5">
-      <label className="flex items-center gap-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={todo.done}
-          onChange={() => onToggle(todo._id)}
-          className="h-4 w-4 rounded border-neutral-400 accent-neutral-600 cursor-pointer"
-        />
+    <li className="flex items-center justify-between gap-3 py-3.5">
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <label className="flex items-center cursor-pointer shrink-0">
+          <input
+            type="checkbox"
+            checked={todo.done}
+            onChange={() => onToggle(todo._id)}
+            aria-label={`Mark "${todo.title}" as ${
+              todo.done ? "active" : "completed"
+            }`}
+            className="h-4 w-4 rounded border-neutral-400 accent-neutral-600 cursor-pointer"
+          />
+        </label>
 
         {/* Task title (gets strikethrough & muted gray when done) */}
-        <span
-          className={`text-sm transition-colors ${
+        <Link
+          to={`/todos/${todo._id}`}
+          className={`text-sm transition-colors hover:underline truncate ${
             todo.done ? "line-through text-neutral-400" : "text-neutral-800"
           }`}
         >
           {todo.title}
-        </span>
-      </label>
+        </Link>
+      </div>
 
       <button
+        type="button"
         onClick={() => onDelete(todo._id)}
         aria-label="Delete task"
-        className={`transition-colors ${
+        className={`shrink-0 cursor-pointer transition-colors ${
           todo.done
             ? "text-neutral-300 hover:text-neutral-500"
             : "text-neutral-700 hover:text-red-600"

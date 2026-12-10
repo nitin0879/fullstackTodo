@@ -1,18 +1,29 @@
 import { User } from "../models/user.model.js";
 
+const cookieOptions = {
+  httpOnly: true,
+  sameSite: "lax",
+  secure: process.env.NODE_ENV === "production",
+};
+
 //copy-pasted from chai-aur-code
 const registerUser = async (req, res) => {
   try {
-    const { email, userName, password } = req.body;
+    const { email, userName, password } = req.body || {};
 
     if (
-      [email, userName, password].some((field) => !field || field.trim() === "")
+      [email, userName, password].some(
+        (field) => typeof field !== "string" || field.trim() === "",
+      )
     ) {
       return res.status(400).json({ error: "All fields are required" });
     }
 
+    const normalizedEmail = email.trim().toLowerCase();
+    const normalizedUserName = userName.trim().toLowerCase();
+
     const existedUser = await User.findOne({
-      $or: [{ email }, { userName: userName.toLowerCase() }],
+      $or: [{ email: normalizedEmail }, { userName: normalizedUserName }],
     });
 
     if (existedUser) {
@@ -22,9 +33,9 @@ const registerUser = async (req, res) => {
     }
 
     const user = await User.create({
-      email,
+      email: normalizedEmail,
       password,
-      userName: userName.toLowerCase(),
+      userName: normalizedUserName,
     });
 
     const createdUser = await User.findById(user._id).select("-password");
@@ -40,6 +51,11 @@ const registerUser = async (req, res) => {
       message: "User registered successfully",
     });
   } catch (error) {
+    if (error?.code === 11000) {
+      return res
+        .status(409)
+        .json({ error: "User with email or userName already exists" });
+    }
     return res
       .status(500)
       .json({ error: error?.message || "Failed to register user" });
@@ -48,16 +64,29 @@ const registerUser = async (req, res) => {
 
 const loginUser = async (req, res) => {
   try {
-    const { email, userName, password } = req.body;
+    const { email, userName, password } = req.body || {};
 
-    if ((!userName && !email) || !password) {
+    const trimmedEmail =
+      typeof email === "string" ? email.trim().toLowerCase() : "";
+    const trimmedUserName =
+      typeof userName === "string" ? userName.trim().toLowerCase() : "";
+
+    if (
+      (!trimmedUserName && !trimmedEmail) ||
+      typeof password !== "string" ||
+      !password
+    ) {
       return res
         .status(400)
         .json({ error: "userName/email and password are required" });
     }
 
+    const identityFilters = [];
+    if (trimmedUserName) identityFilters.push({ userName: trimmedUserName });
+    if (trimmedEmail) identityFilters.push({ email: trimmedEmail });
+
     const user = await User.findOne({
-      $or: [{ userName: userName?.toLowerCase() }, { email }],
+      $or: identityFilters,
     });
 
     if (!user) {
@@ -73,16 +102,14 @@ const loginUser = async (req, res) => {
     const accessToken = user.generateAccessToken();
     const loggedInUser = await User.findById(user._id).select("-password");
 
-    const options = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    };
-
-    return res.status(200).cookie("accessToken", accessToken, options).json({
-      user: loggedInUser,
-      accessToken,
-      message: "User logged in successfully",
-    });
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, cookieOptions)
+      .json({
+        user: loggedInUser,
+        accessToken,
+        message: "User logged in successfully",
+      });
   } catch (error) {
     return res
       .status(500)
@@ -91,14 +118,9 @@ const loginUser = async (req, res) => {
 };
 const logoutUser = async (req, res) => {
   try {
-    const options = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-    };
-
     return res
       .status(200)
-      .clearCookie("accessToken", options)
+      .clearCookie("accessToken", cookieOptions)
       .json({ message: "User logged out" });
   } catch (error) {
     return res
